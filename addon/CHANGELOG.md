@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.0.6
+
+### Changed
+
+- Updated Microsoft.Data.Sqlite to 11.0.1.
+
+### Fixed
+
+- When Govee's cloud was slow to answer, the bridge mistook the timeout for a
+  shutdown. Polling and the hourly cloud refresh could stop until a restart, and
+  a timeout at startup made the bridge exit as if it had finished normally, so
+  it was not restarted. A timeout is now logged as an error and retried.
+- A malformed LAN scan reply from another device on the network was logged as an
+  error. It is now ignored.
+
 ## 0.0.5
 
 ### Added
