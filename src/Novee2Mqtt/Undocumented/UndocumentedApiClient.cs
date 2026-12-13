@@ -255,7 +255,14 @@ public sealed class UndocumentedApiClient
     {
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         cts.CancelAfter(timeout);
-        return await _httpClient.SendAsync(request, cts.Token).ConfigureAwait(false);
+        try
+        {
+            return await _httpClient.SendAsync(request, cts.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new GoveeException($"request to {request.RequestUri?.Host} timed out after {timeout.TotalSeconds:0} seconds", ex);
+        }
     }
 
     private sealed class LoginResponseEnvelope

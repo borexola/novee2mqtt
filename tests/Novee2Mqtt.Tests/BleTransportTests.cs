@@ -305,9 +305,9 @@ public class BleTransportTests
             BleNaming.AddressCandidates("2C:67:5C:E7:53:BC:97:9C"));
 
         // A real H66A1 advertises at the tail itself, so both have to be tried.
-        Assert.Contains("C0:17:55:BF:B2:A4", BleNaming.AddressCandidates("0E:81:C0:17:55:BF:B2:A4"));
+        Assert.Contains("AA:BB:CC:DD:EE:10", BleNaming.AddressCandidates("0E:81:AA:BB:CC:DD:EE:10"));
 
-        Assert.Equal("C0:17:55:BF:B3:00", BleNaming.AddressCandidates("0E:81:C0:17:55:BF:B2:FF").First());
+        Assert.Equal("AA:BB:CC:DD:EF:00", BleNaming.AddressCandidates("0E:81:AA:BB:CC:DD:EE:FF").First());
         Assert.Empty(BleNaming.AddressCandidates("A4:C1:38:11:22:33"));
         Assert.Empty(BleNaming.AddressCandidates("not-an-id"));
         Assert.Null(BleNaming.MacFromDeviceId("not-an-id"));

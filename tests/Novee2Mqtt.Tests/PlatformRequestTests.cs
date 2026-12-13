@@ -171,6 +171,46 @@ public class PlatformRequestTests : IDisposable
         Assert.Equal(2, _handler.RequestCount);
     }
 
+    [Fact]
+    public async Task PlatformTimeoutSurfacesAsGoveeExceptionNotCancellation()
+    {
+        var handler = new TimingOutHandler();
+        using var http = new HttpClient(handler);
+        var catalog = new SceneCatalog(NullLogger<SceneCatalog>.Instance, http, _cache);
+        var client = new PlatformApiClient(NullLogger<PlatformApiClient>.Instance, http, _cache, catalog, "test-api-key");
+
+        var ex = await Assert.ThrowsAsync<GoveeException>(() => client.GetDeviceStateAsync(Device()));
+
+        Assert.Contains("timed out", ex.Message);
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    [Fact]
+    public async Task SceneCatalogTimeoutIsNegativelyCached()
+    {
+        var handler = new TimingOutHandler();
+        using var http = new HttpClient(handler);
+        var catalog = new SceneCatalog(NullLogger<SceneCatalog>.Instance, http, _cache);
+
+        await Assert.ThrowsAsync<GoveeException>(() => catalog.SynthesizePlatformSceneListAsync("H6072"));
+        await Assert.ThrowsAsync<GoveeException>(() => catalog.SynthesizePlatformSceneListAsync("H6072"));
+
+        // The failure is remembered for the negative TTL instead of re-fetched.
+        Assert.Equal(1, handler.RequestCount);
+    }
+
+    private sealed class TimingOutHandler : HttpMessageHandler
+    {
+        public int RequestCount { get; private set; }
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            RequestCount++;
+            // What HttpClient surfaces when its own timeout or a linked CancelAfter fires.
+            return Task.FromException<HttpResponseMessage>(new TaskCanceledException("simulated request timeout"));
+        }
+    }
+
     private sealed class RecordingHandler : HttpMessageHandler
     {
         private readonly Queue<(HttpStatusCode Status, string Body, TimeSpan? RetryAfter)> _queued = new();

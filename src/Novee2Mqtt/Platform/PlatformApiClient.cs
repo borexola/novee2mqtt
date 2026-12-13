@@ -484,6 +484,12 @@ public sealed class PlatformApiClient(
                     (int)ex.Status, pause, ex.Message);
                 await Task.Delay(pause, cancellationToken).ConfigureAwait(false);
             }
+            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                // Our own 60 s CancelAfter or HttpClient.Timeout fired, not the
+                // caller: a slow Govee, which callers must not mistake for shutdown.
+                throw new GoveeException("Platform API request timed out", ex);
+            }
         }
     }
 
