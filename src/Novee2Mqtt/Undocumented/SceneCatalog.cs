@@ -44,9 +44,16 @@ public sealed class SceneCatalog(ILogger<SceneCatalog> log, HttpClient httpClien
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(10));
 
-            using var response = await httpClient.SendAsync(request, timeout.Token).ConfigureAwait(false);
-            var body = await GoveeHttp.ReadJsonAsync<LightEffectLibraryResponse>(response, timeout.Token).ConfigureAwait(false);
-            return new CacheComputeResult<List<LightEffectCategory>>(body.Data.Categories);
+            try
+            {
+                using var response = await httpClient.SendAsync(request, timeout.Token).ConfigureAwait(false);
+                var body = await GoveeHttp.ReadJsonAsync<LightEffectLibraryResponse>(response, timeout.Token).ConfigureAwait(false);
+                return new CacheComputeResult<List<LightEffectCategory>>(body.Data.Categories);
+            }
+            catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+            {
+                throw new GoveeException($"fetching the scene catalog for {sku} timed out", ex);
+            }
         }, cancellationToken).ConfigureAwait(false);
     }
 

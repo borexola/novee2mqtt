@@ -133,7 +133,7 @@ the same frames, wrapped in that cipher. If colour or brightness does not respon
 try the other layouts directly:
 
 ```bash
-docker run --rm -v /run/dbus:/run/dbus:ro ghcr.io/borexola/novee2mqtt:latest ble-control --address C0:17:55:BF:B2:A5 --sku H66A1 --color-mode 0d color red
+docker run --rm -v /run/dbus:/run/dbus:ro ghcr.io/borexola/novee2mqtt:latest ble-control --address AA:BB:CC:DD:EE:11 --sku H66A1 --color-mode 0d color red
 ```
 
 Then make the working one permanent:

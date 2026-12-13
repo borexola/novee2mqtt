@@ -158,7 +158,17 @@ public sealed class LanClient : IAsyncDisposable
 
         if (envelope.Msg.Cmd == "scan" && envelope.Msg.Data is not null)
         {
-            var device = envelope.Msg.Data.Deserialize<LanDevice>(Json.Options);
+            LanDevice? device;
+            try
+            {
+                device = envelope.Msg.Data.Deserialize<LanDevice>(Json.Options);
+            }
+            catch (JsonException ex)
+            {
+                _log.LogDebug("Ignoring malformed LAN scan reply from {Address}: {Message}", received.RemoteEndPoint.Address, ex.Message);
+                return;
+            }
+
             if (device is not null)
             {
                 // Devices report their own IP; trust the packet source instead so
